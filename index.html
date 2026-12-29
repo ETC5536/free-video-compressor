@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>無料動画圧縮サイト｜登録不要・スマホ対応・ブラウザ内処理</title>
+<meta name="description" content="無料で動画を圧縮できるサイトです。登録不要、スマホ対応。動画はサーバーに送信されず、あなたのブラウザの中だけで処理されます。DiscordやSNSに送る前に容量を小さくしたいときに。">
+<link rel="canonical" href="https://etc5536.github.io/free-video-compressor/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="無料動画圧縮サイト｜登録不要・スマホ対応">
+<meta property="og:description" content="動画はサーバー送信なし。ブラウザ内だけで圧縮して保存できます。">
+<meta property="og:url" content="https://etc5536.github.io/free-video-compressor/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"無料動画圧縮サイト","url":"https://etc5536.github.io/free-video-compressor/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"登録不要でブラウザ内処理により動画を圧縮できる無料サイト"}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.7}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(28px,7vw,44px);line-height:1.25;margin:16px 0 8px}
+.lead{color:#cbd5e1}.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px;margin:20px 0}
+label{display:block;font-weight:700;margin:16px 0 6px}
+input,select,button{width:100%;font-size:17px;padding:14px;border-radius:12px;border:1px solid #475569}
+select,input{background:#0f172a;color:#fff}
+button{background:#0284c7;color:#fff;border:0;font-weight:800;margin-top:18px;cursor:pointer}
+button:disabled{opacity:.45}
+#save{display:none;background:#16a34a;text-align:center;text-decoration:none;color:#fff;font-weight:800;font-size:20px;padding:18px;border-radius:14px;margin-top:18px}
+video{width:100%;max-height:420px;background:#000;border-radius:12px;margin-top:12px}
+progress{width:100%;height:22px}
+.small{font-size:14px;color:#94a3b8}.ok{color:#86efac}.err{color:#fca5a5}
+ul{padding-left:1.2em}
+</style>
+</head>
+<body>
+<main>
+<h1>無料動画圧縮サイト</h1>
+<p class="lead">登録不要・スマホ対応。選んだ動画は<strong>サーバーに送信されません</strong>。あなたのスマホやパソコンのブラウザの中だけで圧縮します。</p>
+
+<section class="card" aria-label="動画圧縮">
+<label for="file">1. 動画を1本選ぶ</label>
+<input id="file" type="file" accept="video/*">
+<video id="preview" controls playsinline hidden></video>
+<p id="info" class="small"></p>
+
+<label for="preset">2. 圧縮の強さ</label>
+<select id="preset">
+<option value="strong">強く圧縮（容量優先・720p以下）</option>
+<option value="normal" selected>おすすめ（バランス・1080p以下）</option>
+<option value="light">弱く圧縮（画質優先・元の大きさ）</option>
+</select>
+
+<button id="start" disabled>3. 圧縮する</button>
+<p id="status" role="status"></p>
+<progress id="bar" value="0" max="100" hidden></progress>
+<a id="save" href="#" download="compressed.webm">⬇ 圧縮した動画を保存する</a>
+<p id="result" class="small"></p>
+</section>
+
+<section>
+<h2>使い方</h2>
+<ol>
+<li>動画を1本選びます。</li>
+<li>圧縮の強さを選びます。</li>
+<li>「圧縮する」を押して、終わるまでこの画面を開いたまま待ちます。動画の長さと同じくらい時間がかかります。</li>
+<li>緑色の「保存する」ボタンが出たら押して保存します。</li>
+</ol>
+<h2>安心できる理由</h2>
+<ul>
+<li>完全無料で、会員登録もメールアドレスも不要です。</li>
+<li>動画ファイルは外部サーバーへアップロードされません。</li>
+<li>Discord、LINE、X、Instagramなどへ送る前の容量削減に使えます。</li>
+</ul>
+<h2>注意</h2>
+<p>圧縮後の形式はWebMになります。対応していないアプリでは再生できない場合があります。その場合は元の動画も残しておいてください。長い動画や4K動画は、スマホの性能によって時間がかかったり失敗したりすることがあります。まずは短い動画で試すのがおすすめです。</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fileEl=$('file'),preview=$('preview'),info=$('info'),start=$('start'),statusEl=$('status'),bar=$('bar'),save=$('save'),result=$('result');
+let file=null,objectUrl=null,outUrl=null;
+const fmt=n=>n<1024*1024?(n/1024).toFixed(0)+' KB':(n/1024/1024).toFixed(2)+' MB';
+fileEl.addEventListener('change',()=>{
+  file=fileEl.files&&fileEl.files[0]?fileEl.files[0]:null;
+  save.style.display='none';result.textContent='';statusEl.textContent='';
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
+  if(!file){start.disabled=true;preview.hidden=true;info.textContent='';return;}
+  objectUrl=URL.createObjectURL(file);
+  preview.src=objectUrl;preview.hidden=false;
+  preview.onloadedmetadata=()=>{
+    info.textContent=`${file.name} ／ ${fmt(file.size)} ／ ${preview.videoWidth}×${preview.videoHeight} ／ ${preview.duration.toFixed(1)}秒`;
+    start.disabled=false;
+  };
+});
+function pickMime(){
+  const list=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+  return list.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+}
+start.addEventListener('click',async()=>{
+  if(!file)return;
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){
+    statusEl.innerHTML='<span class="err">このブラウザは圧縮に対応していません。Chromeなど別のブラウザで開いてください。</span>';return;
+  }
+  start.disabled=true;save.style.display='none';result.textContent='';
+  bar.hidden=false;bar.value=0;
+  statusEl.textContent='圧縮中… この画面を開いたまま待ってね。';
+  try{
+    const preset=$('preset').value;
+    const maxH=preset==='strong'?720:preset==='normal'?1080:10000;
+    const scale=Math.min(1,maxH/preview.videoHeight);
+    const w=Math.max(2,Math.round(preview.videoWidth*scale/2)*2);
+    const h=Math.max(2,Math.round(preview.videoHeight*scale/2)*2);
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    const stream=canvas.captureStream(30);
+    let audioCtx=null;
+    try{
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      const src=audioCtx.createMediaElementSource(preview);
+      const dest=audioCtx.createMediaStreamDestination();
+      src.connect(dest);src.connect(audioCtx.destination);
+      dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    }catch(e){/* 音声なしでも続行 */}
+    const mime=pickMime();
+    const bitrate=preset==='strong'?600000:preset==='normal'?1500000:4000000;
+    const rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:bitrate,audioBitsPerSecond:96000});
+    const chunks=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    const stopped=new Promise(r=>rec.onstop=r);
+    preview.pause();preview.currentTime=0;
+    await new Promise(r=>{preview.onseeked=r;setTimeout(r,800);});
+    let raf;
+    const draw=()=>{
+      ctx.drawImage(preview,0,0,w,h);
+      if(preview.duration)bar.value=Math.min(100,preview.currentTime/preview.duration*100);
+      if(!preview.ended)raf=requestAnimationFrame(draw);
+    };
+    rec.start(500);
+    await preview.play();
+    draw();
+    await new Promise(r=>{preview.onended=r;});
+    cancelAnimationFrame(raf);
+    ctx.drawImage(preview,0,0,w,h);
+    rec.stop();
+    await stopped;
+    if(audioCtx)try{await audioCtx.close();}catch(e){}
+    const type=mime||'video/webm';
+    const blob=new Blob(chunks,{type});
+    if(!blob.size)throw new Error('empty output');
+    if(outUrl)URL.revokeObjectURL(outUrl);
+    outUrl=URL.createObjectURL(blob);
+    const ext=type.includes('mp4')?'mp4':'webm';
+    save.href=outUrl;
+    save.download=file.name.replace(/\.[^.]+$/,'')+'-compressed.'+ext;
+    save.style.display='block';
+    bar.value=100;
+    statusEl.innerHTML='<span class="ok">圧縮できたよ。下の緑色のボタンから保存してね。</span>';
+    result.textContent=`元 ${fmt(file.size)} → 圧縮後 ${fmt(blob.size)}（${w}×${h}）保存先はダウンロードフォルダだよ。`;
+    save.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(e){
+    statusEl.innerHTML='<span class="err">圧縮に失敗したよ。短い動画で試すか、ブラウザを変えてみてね。</span>';
+  }finally{
+    start.disabled=false;
+  }
+});
+</script>
+</body>
+</html>
